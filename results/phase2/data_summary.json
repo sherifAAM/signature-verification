@@ -1,0 +1,137 @@
+{
+  "summary": {
+    "bhsig_b": {
+      "persons": 100,
+      "images": 5400,
+      "per_person": {
+        "genuine": {
+          "24": 100
+        },
+        "skilled": {
+          "30": 100
+        },
+        "simple": {
+          "0": 100
+        },
+        "opposite_hand": {
+          "0": 100
+        }
+      }
+    },
+    "bhsig_h": {
+      "persons": 160,
+      "images": 8640,
+      "per_person": {
+        "genuine": {
+          "24": 160
+        },
+        "skilled": {
+          "30": 160
+        },
+        "simple": {
+          "0": 160
+        },
+        "opposite_hand": {
+          "0": 160
+        }
+      }
+    },
+    "cedar": {
+      "persons": 55,
+      "images": 2640,
+      "per_person": {
+        "genuine": {
+          "24": 55
+        },
+        "skilled": {
+          "24": 55
+        },
+        "simple": {
+          "0": 55
+        },
+        "opposite_hand": {
+          "0": 55
+        }
+      }
+    },
+    "utsig": {
+      "persons": 115,
+      "images": 8279,
+      "per_person": {
+        "genuine": {
+          "27": 115
+        },
+        "skilled": {
+          "5": 1,
+          "6": 114
+        },
+        "simple": {
+          "36": 115
+        },
+        "opposite_hand": {
+          "3": 115
+        }
+      }
+    }
+  },
+  "problems": [],
+  "unrecognised_count": 0,
+  "relabelled": [
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-01.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-02.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-03.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-04.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-05.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-06.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-07.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-08.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-09.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-10.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-11.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-12.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-13.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-14.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-15.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-16.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-17.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-18.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-19.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-20.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-21.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-22.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-23.tif",
+    "/kaggle/input/datasets/ishanikathuria/handwritten-signature-datasets/BHSig260-Hindi/BHSig260-Hindi/123/H-S-124-G-24.tif"
+  ],
+  "conflicts": [],
+  "unrecognised_examples": [],
+  "aspect_ratio_percentiles": {
+    "bhsig_b": [
+      3.304,
+      4.118,
+      4.868,
+      5.575,
+      7.386
+    ],
+    "bhsig_h": [
+      3.034,
+      3.981,
+      4.549,
+      5.264,
+      6.659
+    ],
+    "cedar": [
+      1.134,
+      1.629,
+      2.317,
+      3.587,
+      5.501
+    ],
+    "utsig": [
+      0.688,
+      1.065,
+      1.436,
+      1.927,
+      2.664
+    ]
+  }
+}
