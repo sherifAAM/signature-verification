@@ -37,8 +37,9 @@ optim:
   grad_clip: 5.0
   amp: true
 
-eval:             # fast validation for model selection (final numbers use 5 draws)
+eval:             # validation for model selection (same 5-draw protocol as the final numbers;
+                  # 1 draw was too noisy: E1 v1 picked epoch 2 on a lucky draw)
   every: 2
-  n_draws: 1
+  n_draws: 5
   n_random: 20
   aggregations: [mean, min, norm]

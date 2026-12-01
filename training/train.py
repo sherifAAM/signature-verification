@@ -165,7 +165,8 @@ def main():
 
     start_epoch, best, history = 0, float("inf"), []
     if args.resume and (out / "last.pt").exists():
-        st = torch.load(out / "last.pt", map_location=device, weights_only=False)
+        # load on CPU: the RNG state must stay a CPU ByteTensor (load_state_dict moves the rest)
+        st = torch.load(out / "last.pt", map_location="cpu", weights_only=False)
         model.load_state_dict(st["model"])
         optimiser.load_state_dict(st["optimiser"])
         scheduler.load_state_dict(st["scheduler"])
