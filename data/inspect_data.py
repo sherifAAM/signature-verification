@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from data.datasets import EXPECTED_COUNTS, KINDS, KNOWN_GAPS, data_roots_from_env, discover
+from data.datasets import EXPECTED_COUNTS, KINDS, KNOWN_GAPS, data_roots_from_env, discover_with_report
 from data.preprocess import EmptySignatureError, crop_signature, read_image
 
 
@@ -90,9 +90,17 @@ def main():
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    records, unrecognised = discover(roots)
+    records, unrecognised, report = discover_with_report(roots)
     summary, problems = summarise(records)
     print(json.dumps(summary, indent=2))
+    print(f"\nRelabelled from folder number: {len(report['relabelled'])}")
+    for p in report["relabelled"][:30]:
+        print("  ", p)
+    print(f"Conflicting files (same key, different file; second one dropped): {len(report['conflicts'])}")
+    for a, b in report["conflicts"][:30]:
+        print("   kept:", a, "\n   drop:", b)
+    if report["conflicts"]:
+        problems.append(f"{len(report['conflicts'])} conflicting files")
     print(f"\nUnrecognised image files: {len(unrecognised)}")
     for p in unrecognised[:20]:
         print("  ", p)
@@ -106,6 +114,7 @@ def main():
 
     (out / "summary.json").write_text(json.dumps(
         {"summary": summary, "problems": problems, "unrecognised_count": len(unrecognised),
+         "relabelled": report["relabelled"], "conflicts": report["conflicts"],
          "unrecognised_examples": unrecognised[:50],
          "aspect_ratio_percentiles": {ds: np.percentile(v, [5, 25, 50, 75, 95]).round(3).tolist()
                                       for ds, v in ratios.items() if v}},

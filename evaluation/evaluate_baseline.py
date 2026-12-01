@@ -126,6 +126,10 @@ def main():
         for agg, m in result["by_aggregation"].items():
             print(f"  agg={agg:4s}  EER skilled {m.get('eer_skilled', float('nan')):.2%}   "
                   f"EER random {m.get('eer_random', float('nan')):.2%}")
+            for ds, d in m["by_dataset"].items():
+                print(f"      {ds:8s} ({d['n_persons']:3d} persons)  skilled {d.get('eer_skilled', float('nan')):.2%}"
+                      f"   random {d.get('eer_random', float('nan')):.2%}"
+                      + (f"   simple {d['eer_simple']:.2%}" if "eer_simple" in d else ""))
 
 
 if __name__ == "__main__":

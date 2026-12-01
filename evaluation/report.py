@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from evaluation.metrics import eer, far_frr, roc_curve, sensitivity_table
-from evaluation.protocol import scores_by_label
+from evaluation.protocol import dataset_of, scores_by_label
 
 
 def summarise(trials, scores, threshold: float | None = None) -> dict:
@@ -28,12 +28,31 @@ def summarise(trials, scores, threshold: float | None = None) -> dict:
         out[f"eer_{name}"] = e
         out[f"eer_threshold_{name}"] = thr
     out["sensitivity"] = sensitivity_table(gen, impostors)
+    out["by_dataset"] = per_dataset(trials, scores)
     if threshold is not None:
         out["threshold"] = threshold
         for name, imp in impostors.items():
             far, frr = far_frr(gen, imp, threshold)
             out[f"far_{name}"] = far
             out["frr"] = frr
+    return out
+
+
+def per_dataset(trials, scores) -> dict:
+    """EER per source dataset, so one easy dataset cannot hide a hard one."""
+    scores = np.asarray(scores)
+    groups = {}
+    for i, t in enumerate(trials):
+        groups.setdefault(dataset_of(t.person_id), []).append(i)
+    out = {}
+    for ds, idx in sorted(groups.items()):
+        sub = [trials[i] for i in idx]
+        by = scores_by_label(sub, scores[idx])
+        gen = by.get("genuine", np.array([]))
+        out[ds] = {"n_persons": len({t.person_id for t in sub})}
+        for name in ("skilled", "random", "simple"):
+            if name in by:
+                out[ds][f"eer_{name}"] = eer(gen, by[name])[0]
     return out
 
 

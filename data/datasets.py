@@ -99,7 +99,14 @@ def _parse_bhsig(path: Path):
         return None
     dataset = BHSIG_BENGALI if m.group(1).upper() == "B" else BHSIG_HINDI
     kind = GENUINE if m.group(3).upper() == "G" else SKILLED
-    return dataset, int(m.group(2)), kind, int(m.group(4))
+    person = int(m.group(2))
+    # Files are stored in one folder per person. If the folder number and the
+    # number in the file name disagree (a naming mistake in the dataset), the
+    # folder wins: otherwise the file would collide with another person's file
+    # and be silently dropped. Each case is reported by discover().
+    if path.parent.name.isdigit() and int(path.parent.name) != person:
+        person = int(path.parent.name)
+    return dataset, person, kind, int(m.group(4))
 
 
 def _parse_utsig(path: Path):
@@ -168,9 +175,23 @@ def discover(roots: Iterable[str | os.PathLike], datasets: Iterable[str] | None 
 
     Returns (records sorted by key, list of unrecognised image paths).
     """
+    records, unrecognised, _ = discover_with_report(roots, datasets)
+    return records, unrecognised
+
+
+def discover_with_report(roots: Iterable[str | os.PathLike], datasets: Iterable[str] | None = None):
+    """Like discover(), plus a report of anything suspicious:
+
+      relabelled: files whose person number was taken from the folder because
+                  the file name disagreed (see _parse_bhsig)
+      conflicts:  two DIFFERENT files (different folder/name) mapped to the same
+                  key; only the first is kept. A nested copy of the same file is
+                  not a conflict.
+    """
     wanted = set(datasets) if datasets else set(DATASETS)
     by_key: dict[str, SignatureRecord] = {}
     unrecognised: list[str] = []
+    report = {"relabelled": [], "conflicts": []}
     for root in roots:
         for path in iter_image_files(root):
             rec = parse_path(path)
@@ -179,9 +200,16 @@ def discover(roots: Iterable[str | os.PathLike], datasets: Iterable[str] | None 
                 continue
             if rec.dataset not in wanted:
                 continue
-            by_key.setdefault(rec.key, rec)
+            m = _BHSIG_RE.match(path.name)
+            if m and path.parent.name.isdigit() and int(path.parent.name) != int(m.group(2)):
+                report["relabelled"].append(str(path))
+            first = by_key.setdefault(rec.key, rec)
+            if first is not rec:
+                a, b = Path(first.path), path
+                if (a.parent.name, a.name) != (b.parent.name, b.name):
+                    report["conflicts"].append([first.path, str(path)])
     records = sorted(by_key.values(), key=lambda r: r.key)
-    return records, unrecognised
+    return records, unrecognised, report
 
 
 def data_roots_from_env(default: str | None = None) -> list[str]:

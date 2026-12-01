@@ -5,7 +5,9 @@ For each person in the evaluated split and each of `n_draws` random draws:
   * queries are
       genuine        - the person's other genuine signatures
       skilled        - skilled forgeries imitating this person
-      random         - genuine signatures of OTHER persons in the same split
+      random         - genuine signatures of OTHER persons in the same split AND
+                       the same dataset (across datasets the scanner and script
+                       differ, which would make random forgeries unrealistically easy)
       simple         - UTSig only: simple forgeries, reported separately
       opposite_hand  - UTSig only, reported separately, not in the main metrics
   * each query gets one score D = agg(d(q, r1), d(q, r2), d(q, r3)).
@@ -64,11 +66,17 @@ def build_trials(records, n_refs: int = 3, n_draws: int = 5, n_random: int = 20,
                 trials.append(Trial(person, draw, refs, q, "simple"))
             for q in other[person].get(OPPOSITE_HAND, []):
                 trials.append(Trial(person, draw, refs, q, "opposite_hand"))
-            # random forgeries: genuine signatures of other people in this split
-            candidates = [k for p, k in all_genuine if p != person]
+            # random forgeries: genuine signatures of other people in this split and dataset
+            ds = dataset_of(person)
+            candidates = [k for p, k in all_genuine if p != person and dataset_of(p) == ds]
             for q in rng.sample(candidates, min(n_random, len(candidates))):
                 trials.append(Trial(person, draw, refs, q, "random"))
     return trials
+
+
+def dataset_of(person_id: str) -> str:
+    """'bhsig_h_012' -> 'bhsig_h' (person ids are '<dataset>_<number>')."""
+    return person_id.rsplit("_", 1)[0]
 
 
 def _normalise(x: np.ndarray) -> np.ndarray:

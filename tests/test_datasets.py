@@ -48,3 +48,21 @@ def test_discover_is_deterministic(fake_root):
     a, _ = discover([fake_root])
     b, _ = discover([fake_root])
     assert a == b
+
+
+def test_misnamed_bhsig_file_uses_folder_and_is_reported(fake_root, tmp_path):
+    from data.datasets import discover_with_report
+
+    root = tmp_path / "bh"
+    shutil.copytree(fake_root / "bhsig" / "Hindi", root)
+    # person 2's genuine file wrongly named as person 3 (as in the real BHSig Hindi folder 123)
+    src = root / "002" / "H-S-2-G-01.tif"
+    src.rename(root / "002" / "H-S-3-G-01.tif")
+    # keep the folder number as a plain integer, like the real dataset
+    for d in root.iterdir():
+        d.rename(root / str(int(d.name)))
+    records, _, report = discover_with_report([root])
+    assert len(report["relabelled"]) == 1
+    assert report["conflicts"] == []
+    ids = {r.key for r in records}
+    assert "bhsig_h_002/genuine/001" in ids and "bhsig_h_003/genuine/001" in ids
