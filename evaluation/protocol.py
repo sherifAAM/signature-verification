@@ -84,7 +84,10 @@ def _normalise(x: np.ndarray) -> np.ndarray:
 
 
 def score_trials(trials, embeddings: dict, distance: str = "cosine", agg: str = "mean") -> np.ndarray:
-    """Score every trial. embeddings: record key -> 1-D feature vector."""
+    """Score every trial. embeddings: record key -> 1-D feature vector.
+
+    agg: mean | min | max of the query-to-reference distances, or norm (see below).
+    """
     keys = sorted(embeddings)
     index = {k: i for i, k in enumerate(keys)}
     E = np.stack([np.asarray(embeddings[k], dtype=np.float64) for k in keys])
@@ -102,6 +105,17 @@ def score_trials(trials, embeddings: dict, distance: str = "cosine", agg: str = 
     else:
         raise ValueError(f"Unknown distance {distance!r}")
 
+    if agg == "norm":
+        # mean distance to the references minus the mean distance AMONG the
+        # references: a writer whose own signatures vary a lot gets a more
+        # tolerant score, without any per-user training.
+        pairs = [(0, 1), (0, 2), (1, 2)] if R.shape[1] == 3 else \
+            [(i, j) for i in range(R.shape[1]) for j in range(i + 1, R.shape[1])]
+        if distance == "cosine":
+            inter = np.stack([1.0 - np.sum(R[:, i] * R[:, j], axis=1) for i, j in pairs], axis=1)
+        else:
+            inter = np.stack([np.linalg.norm(R[:, i] - R[:, j], axis=1) for i, j in pairs], axis=1)
+        return d.mean(axis=1) - inter.mean(axis=1)
     if agg == "mean":
         return d.mean(axis=1)
     if agg == "min":

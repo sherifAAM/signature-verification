@@ -1,6 +1,6 @@
 # Offline Signature Verification on Mobile
 
-Writer-independent signature verification: enrol 3 genuine signatures, then check a new one on-device (Android), for Arabic and English signatures. Full requirements: [docs/brief.md](docs/brief.md). Plans: [Phase 1](docs/phase1_plan.md), [Phase 2](docs/phase2_plan.md).
+Writer-independent signature verification: enrol 3 genuine signatures, then check a new one on-device (Android), for Arabic and English signatures. Full requirements: [docs/brief.md](docs/brief.md). Plans: [Phase 1](docs/phase1_plan.md), [Phase 2](docs/phase2_plan.md), [Phase 3](docs/phase3_plan.md). Results: [Phase 2](docs/phase2_results.md).
 
 ## Layout
 
@@ -48,10 +48,28 @@ python -m evaluation.evaluate_baseline --config configs/baseline.yaml \
     --data_root /kaggle/input --output_dir /kaggle/working/baseline --splits val
 ```
 
+## Reproduce Phase 3 (on Kaggle, GPU T4)
+
+`kaggle/phase3/phase3_train.ipynb` (set `EXPERIMENTS`, e.g. `['e1']`). Pushed from the command line with
+`kaggle kernels push -p kaggle/phase3 --accelerator NvidiaTeslaT4`. Per experiment it runs:
+
+```bash
+python -m training.train --config configs/cnn_e1.yaml --data_root /kaggle/input \
+    --output_dir /kaggle/working/e1 --resume                     # checkpoint every epoch
+python -m evaluation.evaluate_model --checkpoint /kaggle/working/e1/best.pt \
+    --data_root /kaggle/input --output_dir /kaggle/working/e1/eval --splits val
+python -m evaluation.calibrate --val_dir /kaggle/working/e1/eval
+python -m export.export_onnx --checkpoint /kaggle/working/e1/best.pt --val_dir /kaggle/working/e1/eval \
+    --output_dir /kaggle/working/e1/export --data_root /kaggle/input
+```
+
+Experiments: `cnn_e1` main (MobileNetV3-Small, triplet with forgery negatives), `e2` without forgery negatives,
+`e3` ResNet-18, `e4` + CosFace, `e5` 112×336 input. All are compared on val only.
+
 ## Rules that the code enforces
 
 - Splits are by person; `tests/test_splits.py` fails on any person leakage. Forgeries go with the person they imitate.
-- `evaluate_baseline` refuses the `test` and `cross` splits without `--final_test_run` (used once, at the end of Phase 3).
+- `evaluate_baseline` and `evaluate_model` refuse the `test` and `cross` splits without `--final_test_run` (used once, at the end of Phase 3). Training never loads them.
 - Preprocessing is deterministic; golden outputs in `tests/fixtures/` catch accidental changes. Regenerate them only on purpose: `python -m tests.make_golden`.
 - OpenCV is pinned to 4.10.0, the same version as the OpenCV Android SDK used by the app.
 

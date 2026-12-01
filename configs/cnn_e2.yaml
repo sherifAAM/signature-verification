@@ -1,0 +1,44 @@
+# E2 (ablation): E1 WITHOUT the writer's own forgeries in training.
+# All other experiments change ONE thing relative to this file.
+seed: 0
+
+input:            # preprocessing output size (data/preprocess.py)
+  height: 128
+  width: 256
+
+model:
+  backbone: mobilenet_v3_small   # or resnet18 (E3)
+  emb_dim: 128
+  pretrained: true               # ImageNet weights (downloaded once)
+  dropout: 0.0
+
+sampler:          # batch = P writers x (K genuine + F of their forgeries)
+  P: 16
+  K: 8
+  F: 0
+  balance_datasets: true
+
+augment:
+  p: 0.7          # share of samples that go through the phone-photo simulation
+
+loss:
+  margin: 0.3
+  forgery_negatives: false
+  cosface_weight: 0.0            # > 0 adds the CosFace auxiliary loss (E4)
+  cosface_s: 30.0
+  cosface_m: 0.35
+
+optim:
+  epochs: 40
+  steps_per_epoch: 100           # 100 x 128 images ~ one pass over the train images
+  lr: 0.001
+  weight_decay: 0.0001
+  warmup_epochs: 2
+  grad_clip: 5.0
+  amp: true
+
+eval:             # fast validation for model selection (final numbers use 5 draws)
+  every: 2
+  n_draws: 1
+  n_random: 20
+  aggregations: [mean, min, norm]
