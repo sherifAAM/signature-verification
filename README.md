@@ -57,4 +57,4 @@ python -m evaluation.evaluate_baseline --config configs/baseline.yaml \
 
 ## Versions
 
-Local: Python 3.12 with `requirements.txt`. On Kaggle, the notebook pins OpenCV and scikit-image and keeps Kaggle's own NumPy, then prints all versions.
+Local: Python 3.12 with `requirements.txt`. On Kaggle (Python 3.13), the notebook pins only OpenCV 4.10.0 and keeps Kaggle's own NumPy and scikit-image, then prints all versions. scikit-image is used only by the baseline, never by the preprocessing that must match the app.
