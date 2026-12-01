@@ -24,8 +24,9 @@ IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"}
 # Kinds of samples. A forgery is attributed to the person it IMITATES.
 GENUINE = "genuine"
 SKILLED = "skilled"
+SIMPLE = "simple"  # UTSig: forger had less information than for a skilled forgery
 OPPOSITE_HAND = "opposite_hand"  # UTSig: the genuine writer using the other hand
-KINDS = (GENUINE, SKILLED, OPPOSITE_HAND)
+KINDS = (GENUINE, SKILLED, SIMPLE, OPPOSITE_HAND)
 
 # Dataset names used in person ids and split files.
 CEDAR = "cedar"
@@ -40,7 +41,15 @@ EXPECTED_COUNTS = {
     CEDAR: {"persons": 55, GENUINE: 24, SKILLED: 24},
     BHSIG_BENGALI: {"persons": 100, GENUINE: 24, SKILLED: 30},
     BHSIG_HINDI: {"persons": 160, GENUINE: 24, SKILLED: 30},
-    UTSIG: {"persons": 115, GENUINE: 27, SKILLED: 42, OPPOSITE_HAND: 3},
+    # UTSig "small version" (SigResize/): the paper's 42 forgeries = 6 skilled + 36 simple
+    UTSIG: {"persons": 115, GENUINE: 27, SKILLED: 6, SIMPLE: 36, OPPOSITE_HAND: 3},
+}
+
+# Known differences between the copies we use and the published sizes.
+# (dataset, person_id, kind) -> number of images actually present.
+KNOWN_GAPS = {
+    # UTSig small version: Forgery/Skilled/4/ has 1.tif-5.tif only (8,279 of 8,280 images).
+    (UTSIG, "utsig_004", SKILLED): 5,
 }
 
 
@@ -94,23 +103,23 @@ def _parse_bhsig(path: Path):
 
 
 def _parse_utsig(path: Path):
-    """UTSig is organised by folders: <kind folder>/<person number>/<n>.<ext>.
+    """UTSig small version (author's Google Drive), checked on 2026-12-01:
 
-    The kind is read from any folder name on the path ("Genuine", "Skilled",
-    "Opposite Hand"). The layout of the copy we use must be checked with
-    inspect_data (see docs/phase2_plan.md).
+        SigResize/Genuine/<person>/<n>.tif
+        SigResize/Forgery/Skilled/<person>/<n>.tif
+        SigResize/Forgery/Simple/<person>/<n>.tif
+        SigResize/Forgery/Opposite Hand/<person>/<n>.tif
+
+    A file belongs to UTSig if a folder on its path contains "utsig" or is
+    "SigResize". The kind comes from the folder directly above the person folder.
     """
     parts = [p.lower() for p in path.parts]
-    if not any("utsig" in p for p in parts):
+    if not any("utsig" in p or p == "sigresize" for p in parts):
         return None
-    joined = "/".join(parts[:-1])
-    if "opposite" in joined:
-        kind = OPPOSITE_HAND
-    elif "skilled" in joined or "forg" in joined:
-        kind = SKILLED
-    elif "genuine" in joined:
-        kind = GENUINE
-    else:
+    kind_dir = parts[-3] if len(parts) >= 3 else ""
+    kinds = {"genuine": GENUINE, "skilled": SKILLED, "simple": SIMPLE, "opposite hand": OPPOSITE_HAND}
+    kind = kinds.get(kind_dir)
+    if kind is None:
         return None
     person_dir = path.parent.name
     stem = path.stem

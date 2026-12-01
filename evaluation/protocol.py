@@ -4,8 +4,9 @@ For each person in the evaluated split and each of `n_draws` random draws:
   * 3 genuine signatures are drawn as references (what the user enrols);
   * queries are
       genuine        - the person's other genuine signatures
-      skilled        - forgeries imitating this person
+      skilled        - skilled forgeries imitating this person
       random         - genuine signatures of OTHER persons in the same split
+      simple         - UTSig only: simple forgeries, reported separately
       opposite_hand  - UTSig only, reported separately, not in the main metrics
   * each query gets one score D = agg(d(q, r1), d(q, r2), d(q, r3)).
 
@@ -21,9 +22,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from data.datasets import GENUINE, OPPOSITE_HAND, SKILLED
+from data.datasets import GENUINE, OPPOSITE_HAND, SIMPLE, SKILLED
 
-QUERY_LABELS = ("genuine", "skilled", "random", "opposite_hand")
+QUERY_LABELS = ("genuine", "skilled", "random", "simple", "opposite_hand")
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,8 @@ def build_trials(records, n_refs: int = 3, n_draws: int = 5, n_random: int = 20,
                     trials.append(Trial(person, draw, refs, q, "genuine"))
             for q in other[person].get(SKILLED, []):
                 trials.append(Trial(person, draw, refs, q, "skilled"))
+            for q in other[person].get(SIMPLE, []):
+                trials.append(Trial(person, draw, refs, q, "simple"))
             for q in other[person].get(OPPOSITE_HAND, []):
                 trials.append(Trial(person, draw, refs, q, "opposite_hand"))
             # random forgeries: genuine signatures of other people in this split

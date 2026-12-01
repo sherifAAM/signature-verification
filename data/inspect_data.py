@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from data.datasets import EXPECTED_COUNTS, KINDS, data_roots_from_env, discover
+from data.datasets import EXPECTED_COUNTS, KINDS, KNOWN_GAPS, data_roots_from_env, discover
 from data.preprocess import EmptySignatureError, crop_signature, read_image
 
 
@@ -48,9 +48,12 @@ def summarise(records):
                 problems.append(f"{dataset}: {summary[dataset]['persons']} persons, expected {expected['persons']}")
             for kind in KINDS:
                 want = expected.get(kind, 0)
-                got = counts[kind]
-                if set(got) != {want}:
-                    problems.append(f"{dataset}/{kind}: per-person counts {dict(got)}, expected {want} each")
+                for (ds, person), c in sorted(per_person_kind.items()):
+                    if ds != dataset:
+                        continue
+                    allowed = KNOWN_GAPS.get((dataset, person, kind), want)
+                    if c.get(kind, 0) != allowed:
+                        problems.append(f"{person}/{kind}: {c.get(kind, 0)} images, expected {allowed}")
     return summary, problems
 
 

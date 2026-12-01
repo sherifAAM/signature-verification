@@ -32,7 +32,7 @@ The tests generate tiny synthetic datasets with the real file-name schemes, so t
 | Dataset | Where |
 |---|---|
 | CEDAR, BHSig260 (Bengali + Hindi) | Kaggle: `ishanikathuria/handwritten-signature-datasets` |
-| UTSig | Author's Google Drive (small version), uploaded as a private Kaggle dataset |
+| UTSig | Author's Google Drive (small version, `SigResize/`), private Kaggle dataset `sherifawny/utsig-signatures`. Per person: 27 genuine, 6 skilled, 36 simple, 3 opposite-hand (person 4 has 5 skilled) |
 
 `DATA_ROOT` (or `--data_root`) points at the folder that contains them; several roots can be joined with `:`. Files are recognised by name, so the exact folder nesting does not matter.
 

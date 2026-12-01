@@ -50,6 +50,7 @@ def make_fake_datasets(root: Path, n_persons: int = 6, n_genuine: int = 6, n_for
             write(root / "bhsig" / "Hindi" / f"{p:03d}" / f"H-S-{p}-F-{i:02d}.tif", draw_signature(base, rng, 0.05))
             write(root / "bhsig" / "Bengali" / f"{p:03d}" / f"B-S-{p}-F-{i:02d}.tif", draw_signature(base, rng, 0.05))
             write(root / "UTSig" / "Forgery" / "Skilled" / str(p) / f"{i}.tif", draw_signature(base, rng, 0.05))
+        write(root / "UTSig" / "Forgery" / "Simple" / str(p) / "1.tif", draw_signature(base, rng, 0.07))
         write(root / "UTSig" / "Forgery" / "Opposite Hand" / str(p) / "1.tif", draw_signature(base, rng, 0.08))
     (root / "README.txt").write_text("not an image\n")
     return root

@@ -19,7 +19,7 @@ def summarise(trials, scores, threshold: float | None = None) -> dict:
     """
     by = scores_by_label(trials, scores)
     gen = by.get("genuine", np.array([]))
-    impostors = {k: by[k] for k in ("skilled", "random", "opposite_hand") if k in by}
+    impostors = {k: by[k] for k in ("skilled", "random", "simple", "opposite_hand") if k in by}
 
     out = {"n_trials": {k: int(len(v)) for k, v in by.items()},
            "n_persons": len({t.person_id for t in trials})}
