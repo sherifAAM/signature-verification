@@ -24,5 +24,20 @@ Writer-independent signature verification. The user enrolls exactly 3 genuine si
 - Separate modules: data/, models/, training/, evaluation/, export/, app/.
 - Clean, commented, readable code.
 
+## Project decisions
+- Solo project, self-set deadline (no external one).
+- Test device: Samsung Galaxy S22 Ultra (Android). App: Kotlin + Jetpack Compose + CameraX, ONNX Runtime Android, OpenCV Android SDK (same OpenCV functions as the Python preprocessing). It is a flagship, so also report 1-thread timings as a mid-range stand-in.
+- Datasets: only directly downloadable ones (CEDAR, BHSig260, UTSig). No license requests, so no GPDS or MCYT.
+- Own data: 10–20 people, Arabic and English, phone photos, written consent. Test only, never used for training or tuning.
+
+## Training environment: Kaggle
+- Training and evaluation run on Kaggle notebooks (GPU), NOT locally. Locally, only write code and run smoke tests on tiny data (CPU).
+- All training code lives in the repo as scripts with CLI args (e.g. `python -m training.train --config configs/siamese.yaml`). The Kaggle notebook only clones the repo and calls these scripts.
+- Paths come from config/env (`DATA_ROOT`, `OUTPUT_DIR`), never hardcoded. Kaggle layout: datasets in `/kaggle/input/<name>`, outputs in `/kaggle/working`.
+- Sessions are time-limited, so training MUST save a checkpoint every epoch, support `--resume`, log metrics to CSV/JSON, and fix all seeds.
+- Person-level split lists are generated once, saved as JSON in `splits/`, and reused everywhere.
+- The export step (`export/`) produces the ONNX model plus test images with their expected preprocessed tensors, for the parity check in the app.
+- No internet during training except to clone the repo and pip install. Datasets are added through Kaggle's "Add Data".
+
 ## Current status
-Phase: 1 (plan drafted in docs/phase1_plan.md, waiting for approval)
+Phase: 1 (plan v2 in docs/phase1_plan.md, waiting for approval)

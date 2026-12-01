@@ -1,8 +1,19 @@
 # Phase 1: Planning and Literature
 
-Status: draft, waiting for confirmation. No code is written in this phase.
+Status: draft v2, waiting for confirmation. No code is written in this phase.
 
-Facts marked **[verify]** (licenses, Kaggle availability, exact counts) must be checked against the dataset's official page before we rely on them.
+Facts marked **[verify]** (licenses, exact counts) must be checked against the dataset's official page before we rely on them.
+
+## Decisions taken (from the project owner)
+
+| Topic | Decision |
+|---|---|
+| Team | Solo project |
+| Deadline | Self-set, no external deadline. The timeline below is a personal target. |
+| Training | Kaggle GPU notebooks. Code lives in the repo; the notebook only clones and runs scripts. |
+| Test phone | Samsung Galaxy S22 Ultra (Android) |
+| Own data | 10–20 people, Arabic and English signatures, phone photos, with consent |
+| Dataset access | **No license requests.** Only datasets that can be downloaded directly are used. This drops GPDS Synthetic and MCYT-75. |
 
 ---
 
@@ -40,38 +51,56 @@ Training uses contrastive or triplet loss. Negatives are random signatures of ot
 | **Online (dynamic) verification** (pen trajectory, pressure) | The brief requires images (camera or gallery), so stroke dynamics are not available. Out of scope. |
 | **Reading the text (OCR)** | The brief says compare appearance, not letters. OCR also fails on stylized signatures. Rejected. |
 
-### Mobile runtime (decision needed before choosing the architecture)
+### Mobile framework and runtime
 
-We train in **PyTorch**, export to **ONNX**, and run with **ONNX Runtime Mobile**. Converting PyTorch to TFLite often fails on unsupported operators. ONNX Runtime has official Android, iOS, Flutter and React Native bindings. The architecture will use only standard ops (conv, BN, ReLU/hard-swish, pooling, linear) so that export stays easy. The mobile *framework* is still open (see questions).
+**Recommendation: native Android in Kotlin (Jetpack Compose + CameraX) with ONNX Runtime Android and the OpenCV Android SDK.**
+
+- **Training → runtime:** PyTorch → ONNX → ONNX Runtime. Converting PyTorch to TFLite often fails on unsupported operators. The architecture uses only standard ops (conv, BN, ReLU/hard-swish, pooling, linear) so export stays easy.
+- **Preprocessing parity:** this is the main reason for OpenCV. The Python pipeline uses `cv2`, and the app calls the *same* OpenCV functions (same version, same parameters) through the Android SDK. That makes the "identical results" check realistic instead of re-implementing every step by hand.
+- **Why Kotlin, not a cross-platform framework:** there is only one target device (Android). CameraX gives full camera control for the quality checks, and ONNX Runtime and OpenCV both have first-class Android libraries.
+
+| Alternative | Why rejected |
+|---|---|
+| Flutter + ONNX Runtime plugin | Cross-platform is not needed. OpenCV in Flutter needs community plugins or native bridges, which makes parity harder. |
+| React Native | Same problem as Flutter, plus a JS bridge in the image path. |
+| TFLite / LiteRT | Viable, but the PyTorch → TFLite conversion is the riskier step. ONNX keeps one clean export path. |
+
+**Note on "mid-range phone":** the S22 Ultra is a flagship. Timings measured on it will be optimistic. We will also report timings with ONNX Runtime limited to 1 CPU thread (and on a mid-range Android emulator profile) as a closer stand-in for a mid-range phone, and say this clearly in the report.
 
 ---
 
 ## (b) Datasets
 
-| Dataset | Script | Signers | Genuine / forged per signer | Forgery types | Access / license | On Kaggle? |
+| Dataset | Script | Signers | Genuine / forged per signer | Forgery types | Direct download? | Use |
 |---|---|---|---|---|---|---|
-| **GPDS Synthetic** (Ferrer et al.) | Latin-like (synthetic) | 4,000 | 24 / 30 | Simulated skilled | Research only, request by form. Access has been unreliable in the past **[verify]** | Unofficial copies may exist. Use only with a valid license **[verify]** |
-| **CEDAR** (Kalera, Srihari, Xu 2004) | English | 55 | 24 / 24 | Skilled | Academic research use **[verify]** | Yes, several copies **[verify]** |
-| **UTSig** (Soleimani et al. 2016) | Persian (Arabic-based) | 115 | 27 / ~45 | Simple, skilled, opposite-hand | Research only, request from the authors **[verify]** | Possibly. Otherwise upload as a private dataset if the license allows **[verify]** |
-| **BHSig260** (Pal et al. 2016) | Bengali (100), Hindi (160) | 260 | 24 / 30 | Skilled | Research use **[verify]** | Yes **[verify]** |
-| **MCYT-75** (Ortega-Garcia et al. 2003; Fierrez-Aguilar et al. 2004) | Latin (Spanish) | 75 | 15 / 15 | Skilled | Signed license from the BiDA lab **[verify]** | Unlikely |
-| **Own collection** | Arabic + English | ~10–20 | 3 refs + ~5 test genuine; forgeries made by volunteers | Random + skilled (practiced) | Written consent per participant | Private only |
+| **CEDAR** (Kalera, Srihari, Xu 2004) | English | 55 | 24 / 24 | Skilled | **Yes**, on Kaggle (`ishanikathuria/handwritten-signature-datasets`, license "Other") | ✅ |
+| **BHSig260** (Pal et al. 2016) | Bengali (100), Hindi (160) | 260 | 24 / 30 | Skilled | **Yes**, same Kaggle dataset (4.17 GB together with CEDAR) | ✅ |
+| **UTSig** (Soleimani et al. 2016) | Persian (Arabic-based) | 115 | 27 genuine, 3 opposite-hand, 42 skilled forgeries by 6 forgers | Skilled, opposite-hand | Described by the authors as public; a listing exists on OpenML. Exact download source to confirm in Phase 2 **[verify]** | ✅ if download works |
+| **GPDS Synthetic** (Ferrer et al.) | Latin-like (synthetic) | 4,000 | 24 / 30 | Simulated skilled | No, license request form | ❌ (no requests) |
+| **MCYT-75** (Ortega-Garcia et al. 2003) | Latin (Spanish) | 75 | 15 / 15 | Skilled | No, signed license | ❌ (no requests) |
+| **Own collection** | Arabic + English | 10–20 | 3 refs + ~5 test genuine; forgeries by volunteers | Random + skilled (practiced) | Collected by us, with written consent | ✅ test only |
 
 Gap: **no public dataset has native Arabic signatures**. UTSig (Persian) is the closest script. Our own phone-photo collection is the only true Arabic test data, so it is required, not optional.
+
+Second gap after dropping GPDS and MCYT: **CEDAR is the only Latin-script public set.** We cannot both train on English and hold out a public English set. The recommended split below trains on part of CEDAR and uses a whole *script* (Bengali) as the cross-dataset test.
 
 ### Recommended split (all splits by person, never by image)
 
 | Role | Data | Why |
 |---|---|---|
-| **Train** | BHSig260 (all scripts) + ~70% of UTSig persons + one Latin source (GPDS Synthetic if access is granted, otherwise MCYT-75) | Many writers (writer-independent models need writer diversity), skilled forgeries for hard negatives, Arabic-like and Latin strokes. |
-| **Validation** | ~15% of UTSig persons + ~15% of persons from each training source | Threshold, calibration and model selection. Persons are disjoint from train. |
-| **Test (in-domain)** | ~15% of UTSig persons + ~15% of persons from each training source | Used **once** for final numbers. |
-| **Cross-dataset (held out)** | **CEDAR, all 55 persons** | Never trained on. English. Shows generalization to a new dataset. |
-| **Real phone photos** | Own collection | Tests on the real target conditions, Arabic and English. |
+| **Train** | ~70% of persons from BHSig260-Hindi, UTSig and CEDAR | Writer diversity, skilled forgeries as hard negatives, and all three stroke styles we care about (Arabic-like, Latin, Indic). |
+| **Validation** | ~15% of persons from each of those three | Threshold, calibration and model selection only. |
+| **Test (in-domain)** | ~15% of persons from each of those three | Used **once** for final numbers. |
+| **Cross-dataset (held out)** | **BHSig260-Bengali, all 100 persons** | Never trained on. A different dataset subset and a different script. |
+| **Real phone photos** | Own collection (Arabic + English) | The real target condition. The most important result for the app. |
+
+Alternative split (rejected as default): hold out all of CEDAR as the cross-dataset test. That gives a "cleaner" cross-dataset result, but then the model never sees a Latin signature in training, and English in the app would rest only on generalization. Can be run as an extra experiment in Phase 3.
+
+Honest limitation for the report: Bengali and Hindi come from the same collection (same scanner, same protocol), so the Bengali hold-out is a weaker cross-dataset test than a fully independent dataset.
 
 Split lists are generated once with a fixed seed, saved as JSON in `splits/`, and checked by an automated test that asserts zero person overlap.
 
-Fallback if UTSig access is slow: train on BHSig260 + the Latin source, keep CEDAR held out, and rely more heavily on our own Arabic collection. This is reported honestly as a limitation.
+Fallback if UTSig cannot be downloaded: train on BHSig260-Hindi + CEDAR, keep Bengali held out, and rely more heavily on our own Arabic collection. This is reported as a limitation.
 
 ---
 
@@ -96,7 +125,7 @@ signature-verification/
 ├── export/                   # ONNX export + parity fixtures
 ├── tests/                    # leakage test, preprocessing tests, smoke tests
 ├── kaggle/                   # thin notebook + kernel-metadata.json
-├── app/                      # mobile app (Phase 4)
+├── app/                      # Android app, Kotlin (Phase 4)
 └── report/                   # report sources, figures, slides
 ```
 
@@ -104,19 +133,19 @@ Datasets and checkpoints are **not** committed. Their paths come from `DATA_ROOT
 
 ---
 
-## (d) Timeline (relative; to be fixed once the deadline is known)
+## (d) Timeline (personal target, solo)
 
-Assumes about 10 weeks and one person. Will be rescaled.
+No external deadline. About 10 weeks as a working target, adjusted as we go.
 
 | Week | Phase | Output |
 |---|---|---|
-| 1 | 1 | This plan approved, dataset access requested (UTSig, GPDS/MCYT), consent form drafted |
+| 1 | 1 | This plan approved, datasets added on Kaggle, consent form and collection sheet drafted |
 | 2–3 | 2 | Preprocessing, splits + leakage test, HOG/LBP baseline with EER, augmentation; start own data collection |
 | 4–6 | 3 | Embedding CNN on Kaggle, aggregation and threshold on validation, single test run, failure analysis |
 | 7–8 | 4 | App: profiles, enroll, verify, quality checks, disclaimer; ONNX integration; parity check; on-device timing |
 | 9–10 | 5 | Phone-photo results, report (10–15 pages), slides, demo script, buffer |
 
-Critical path: **dataset access requests** (can take days to weeks) and **own data collection** (needs people and consent). Both start in week 1.
+Critical path: **own data collection** (needs 10–20 people and consent). It starts in week 1 so the photos are ready by Phase 3.
 
 ---
 
