@@ -25,4 +25,4 @@ Writer-independent signature verification. The user enrolls exactly 3 genuine si
 - Clean, commented, readable code.
 
 ## Current status
-Phase: 1 (not started)
+Phase: 1 (plan drafted in docs/phase1_plan.md, waiting for approval)
