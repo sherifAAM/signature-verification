@@ -40,4 +40,4 @@ Writer-independent signature verification. The user enrolls exactly 3 genuine si
 - No internet during training except to clone the repo and pip install. Datasets are added through Kaggle's "Add Data".
 
 ## Current status
-Phase: 2 done (results in docs/phase2_results.md, baseline val EER skilled 26.5% / random 7.5%). Next: Phase 3 plan (embedding CNN on Kaggle GPU), waiting for approval before coding.
+Phase: 2 done (results in docs/phase2_results.md, baseline val EER skilled 26.5% / random 7.5%). Phase 3 plan in docs/phase3_plan.md, waiting for approval before coding.
