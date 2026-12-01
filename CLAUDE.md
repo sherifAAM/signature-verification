@@ -40,4 +40,4 @@ Writer-independent signature verification. The user enrolls exactly 3 genuine si
 - No internet during training except to clone the repo and pip install. Datasets are added through Kaggle's "Add Data".
 
 ## Current status
-Phase: 1 done (docs/phase1_plan.md approved). Phase 2 plan in docs/phase2_plan.md, waiting for approval.
+Phase: 2 code written (preprocessing, splits, evaluation, baseline, augmentation, tests). Next: run kaggle/phase2_baseline.ipynb, commit splits/splits.json, review baseline val results.

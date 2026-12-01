@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/
+data_local/
+*.ckpt
+*.pt
+*.onnx
+.DS_Store
