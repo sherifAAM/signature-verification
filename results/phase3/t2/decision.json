@@ -1,0 +1,10 @@
+{
+  "aggregation": "norm",
+  "threshold": 0.08770341651708896,
+  "rule": "accept when D <= threshold (D = cosine-distance score, lower = more similar)",
+  "chosen_on": "val, lowest skilled-forgery EER; threshold = val skilled EER threshold",
+  "val_eer_skilled": 0.12559829059829059,
+  "val_eer_random": 0.017571806500377936,
+  "checkpoint_epoch": 7,
+  "n_draws": 5
+}

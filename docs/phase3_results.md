@@ -13,13 +13,19 @@ Raw numbers: `results/phase3/e1_v2`, `e2` … `e5`. Val = 49 unseen persons (Hin
 | E2 | no forgery negatives | 37 | 18.4% | **1.1%** | 21.2% | 5.9% | 4.0 MB | 1.5 ms |
 | E3 | ResNet-18 (rule chose `min`) | 9 | 15.0% | **30.5%** | 96.9% | 95.3% | 44.9 MB | 22.3 ms |
 | E4 | + CosFace auxiliary loss | 31 | 14.2% | 2.4% | 23.7% | 16.9% | 4.0 MB | 1.5 ms |
-| **E5** | **112×336 input** | 15 | **12.6%** | 2.0% | 28.1% | 25.5% | 4.0 MB | 1.7 ms |
+| E5 | 112×336 input | 15 | 12.6% | 2.0% | 28.1% | 25.5% | 4.0 MB | 1.7 ms |
+| **T1** | **E5 + CosFace (tuning run 1)** | 39 | **12.5%** | 2.1% | 26.8% | 18.0% | 4.0 MB | 1.8 ms |
+| T2 | T1 with seed 1 (tuning run 2) | 7 | 12.6% | 1.8% | 25.4% | 16.9% | 4.0 MB | 1.8 ms |
 
 \* FAR at that run's own val skilled-EER threshold. ** Kaggle Xeon, ONNX Runtime, batch 1, preprocessing not included.
 
-Per dataset, skilled / random EER (norm): E1 Hindi 10.2/0.9, CEDAR 18.0/3.5, UTSig 31.5/4.7 · E4 10.7/1.1, 16.6/2.4, 27.5/3.7 · E5 6.3/1.0, 20.8/4.0, 30.4/2.4.
+Per dataset, skilled / random EER (norm): T1 Hindi 7.9/0.5, CEDAR 17.4/3.0, UTSig 27.8/3.1 · T2 7.5/0.7, 19.6/4.0, 25.7/1.9 · E1 Hindi 10.2/0.9, CEDAR 18.0/3.5, UTSig 31.5/4.7 · E4 10.7/1.1, 16.6/2.4, 27.5/3.7 · E5 6.3/1.0, 20.8/4.0, 30.4/2.4.
 
 ### What the experiments show
+
+**Tuning runs (T1, T2).** Combining the wide input with CosFace gives the same skilled EER as E5 (12.5% vs. 12.6%), but two things improve: the val curve is flat at about 13% from epoch 11 to 40 (E5 jumped between 13% and 18%), and fewer opposite-hand (18% vs. 26%) and simple forgeries (27% vs. 28%) are accepted. T2, the same setup with another seed, lands at 12.6% / 1.8%: the seed changes the result by about 0.1–0.4 points overall and about 2 points per dataset, so the run-to-run noise is small compared with the gap to the baseline. Small differences between E1, E4 and E5 (under 1–2 points) should still be read with care.
+
+**Chosen model: T1** (MobileNetV3-Small, 112×336 input, triplet with forgery negatives + CosFace, seed 0, epoch 39), `norm` aggregation, threshold = its val skilled-EER threshold 0.0949, Platt calibration (ECE 0.014; p(same writer) at the threshold 0.73). Reasons: best val skilled EER (tied with E5 and T2), the most stable training curve, lower FAR on opposite-hand and simple forgeries than E5, and confirmed by a second seed. T1 and not T2 because seed 0 was fixed before the runs. The plan's 2 tuning runs are now used up.
 
 - **Every MobileNet run beats the baseline clearly** on both forgery types.
 - **Forgery negatives (E1 vs. E2)** lower skilled EER from 18.4% to 14.8%, at a price: random EER rises from 1.1% to 2.7%, and opposite-hand signatures are accepted far more often (25.9% vs. 5.9%). The model learns "same shape" more than "same writer". Skilled forgeries are the main goal of the project, so forgery negatives stay.

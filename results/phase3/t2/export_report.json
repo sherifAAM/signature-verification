@@ -1,0 +1,44 @@
+{
+  "parity": {
+    "n_images": 4,
+    "max_abs_diff_torch_vs_onnx": 8.828938007354736e-07,
+    "max_abs_diff_random_batch": 2.5331974029541016e-07
+  },
+  "size_mb": {
+    "fp32": 4.012217,
+    "int8": 1.332265
+  },
+  "n_parameters": 1000576,
+  "cpu_timing_batch1": {
+    "fp32_1thread": {
+      "median_ms": 1.7815415003497037,
+      "p90_ms": 1.934752200213552
+    },
+    "fp32_4thread": {
+      "median_ms": 1.5160534999267838,
+      "p90_ms": 1.6200260996811269
+    },
+    "int8_1thread": {
+      "median_ms": 3.4002164998128137,
+      "p90_ms": 3.759640099724493
+    },
+    "int8_4thread": {
+      "median_ms": 3.2229359999291773,
+      "p90_ms": 3.5248170001977996
+    }
+  },
+  "timing_machine": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "processor": "x86_64"
+  },
+  "val_eer_onnx": {
+    "fp32": {
+      "eer_skilled": 0.12559829059829059,
+      "eer_random": 0.017571806500377936
+    },
+    "int8": {
+      "eer_skilled": 0.25959785229015997,
+      "eer_random": 0.06485638699924412
+    }
+  }
+}
