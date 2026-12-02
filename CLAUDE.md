@@ -40,4 +40,4 @@ Writer-independent signature verification. The user enrolls exactly 3 genuine si
 - No internet during training except to clone the repo and pip install. Datasets are added through Kaggle's "Add Data".
 
 ## Current status
-Phase: 3 nearly done. Final model T1 frozen (results/final/FROZEN.md); final test/cross run done once (docs/final_results.md): test EER skilled 11.1% / random 3.8% (baseline 22.2 / 6.0), cross 14.1 / 3.3 (baseline 15.0 / 5.1). Left: failure analysis, own phone-photo evaluation.
+Phase: 4 in progress (plan approved, docs/phase4_plan.md). Phase 3 done except the own phone-photo evaluation (waiting for data). Final model T1 frozen (results/final/FROZEN.md); test EER skilled 11.1% / random 3.8%, cross 14.1 / 3.3 (docs/final_results.md).
