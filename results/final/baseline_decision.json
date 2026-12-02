@@ -1,0 +1,7 @@
+{
+  "aggregation": "min",
+  "threshold": 0.44805883329939744,
+  "chosen_on": "val (Phase 2 run, results/phase2/baseline_val_metrics.json): aggregation with the lowest val skilled EER (min), threshold = its skilled-EER threshold; same rule as the CNN",
+  "val_eer_skilled": 0.26504437869822484,
+  "val_eer_random": 0.07494897959183672
+}

@@ -1,0 +1,19 @@
+{
+  "id": "sherifawny/signature-verification-final",
+  "title": "signature-verification-final",
+  "code_file": "final_eval.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "ishanikathuria/handwritten-signature-datasets",
+    "sherifawny/utsig-signatures"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "sherifawny/signature-verification-phase3"
+  ]
+}

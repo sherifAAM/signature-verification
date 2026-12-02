@@ -40,6 +40,18 @@ def test_baseline_end_to_end_on_fake_data(fake_root, tmp_path):
     metrics = json.loads((out / "val_metrics.json").read_text())
     assert "eer_skilled" in metrics["by_aggregation"]["mean"]
     assert (out / "val_mean.png").exists()
+    assert metrics["aggregation"] in metrics["by_aggregation"] and "threshold" in metrics
+
+    # A frozen rule is applied only to its own aggregation (FAR/FRR reported there, nowhere else).
+    rule = tmp_path / "rule.json"
+    rule.write_text(json.dumps({"aggregation": "min", "threshold": 0.5}))
+    out2 = tmp_path / "out2"
+    cmd2 = [sys.executable, "-m", "evaluation.evaluate_baseline", "--data_root", str(fake_root),
+            "--output_dir", str(out2), "--split_file", str(split_file), "--workers", "1", "--splits", "val",
+            "--threshold_file", str(rule)]
+    subprocess.run(cmd2, cwd=ROOT, check=True, capture_output=True)
+    m2 = json.loads((out2 / "val_metrics.json").read_text())["by_aggregation"]
+    assert m2["min"]["threshold"] == 0.5 and "threshold" not in m2["mean"]
 
 
 def test_test_split_is_guarded(fake_root, tmp_path):

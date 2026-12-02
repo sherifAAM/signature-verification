@@ -95,10 +95,15 @@ def main():
     train_feats, n_hog, _ = compute_features(fit_recs, fcfg, args.workers, "train (fit)")
     scaler = Standardiser(fcfg.lbp_weight).fit(np.stack(list(train_feats.values())), n_hog)
 
-    threshold = None
+    # Frozen operating point from val: {"aggregation", "threshold"}. Old Phase 2 files
+    # only hold "chosen_threshold" (mean aggregation). The threshold is applied ONLY
+    # to its own aggregation; a threshold of one aggregation means nothing for another.
+    threshold, thr_agg = None, None
     if args.threshold_file:
         import json
-        threshold = json.loads(Path(args.threshold_file).read_text())["chosen_threshold"]
+        tf = json.loads(Path(args.threshold_file).read_text())
+        threshold = tf.get("threshold", tf.get("chosen_threshold"))
+        thr_agg = tf.get("aggregation", "mean")
 
     for split in args.splits:
         recs = grouped.get(split, [])
@@ -112,13 +117,17 @@ def main():
         result = {"split": split, "skipped_empty_images": skipped, "config": cfg_all, "by_aggregation": {}}
         for agg in pcfg["aggregations"]:
             scores = score_trials(trials, emb, pcfg["distance"], agg)
-            result["by_aggregation"][agg] = summarise(trials, scores, threshold)
+            result["by_aggregation"][agg] = summarise(trials, scores, threshold if agg == thr_agg else None)
             plot_curves(trials, scores, out / f"{split}_{agg}.png", f"HOG+LBP baseline, {split}, agg={agg}")
 
         if split == "val":
-            # Operating point for later splits: EER threshold on skilled forgeries, mean aggregation.
-            # (Provisional. The final rule is chosen in Phase 3, on val.)
-            result["chosen_threshold"] = result["by_aggregation"]["mean"]["eer_threshold_skilled"]
+            # Operating point for later splits, same rule as the CNN: the aggregation with the
+            # lowest val skilled EER, and its skilled-EER threshold.
+            best = min(result["by_aggregation"], key=lambda a: result["by_aggregation"][a]["eer_skilled"])
+            result["aggregation"] = best
+            result["threshold"] = result["chosen_threshold"] = result["by_aggregation"][best]["eer_threshold_skilled"]
+        if thr_agg:
+            result["decision"] = {"aggregation": thr_agg, "threshold": threshold}
         save_json(result, out / f"{split}_metrics.json")
 
         print(f"\n== {split}: {len({r.person_id for r in usable})} persons, {len(trials)} trials, "
