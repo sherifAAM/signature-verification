@@ -145,7 +145,8 @@ def main():
                         pin_memory=device.type == "cuda", persistent_workers=args.workers > 0,
                         worker_init_fn=_worker_init)
     ev = cfg["eval"]
-    evaluator = ValEvaluator(val_recs, val_images, ev["n_draws"], ev["n_random"], ev["aggregations"], seed)
+    evaluator = ValEvaluator(val_recs, val_images, ev["n_draws"], ev["n_random"], ev["aggregations"],
+                             ev.get("trial_seed", 0))  # same val trials for every run, whatever the training seed
 
     # ---- model, losses, optimiser -------------------------------------------
     model = build_model(cfg["model"]).to(device)

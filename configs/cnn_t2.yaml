@@ -1,0 +1,45 @@
+# T2 (tuning run 2): T1 with another seed (1), to see how much of the val EER differences is seed noise.
+# All other experiments change ONE thing relative to this file.
+seed: 1
+
+input:            # preprocessing output size (data/preprocess.py)
+  height: 112
+  width: 336
+
+model:
+  backbone: mobilenet_v3_small   # or resnet18 (E3)
+  emb_dim: 128
+  pretrained: true               # ImageNet weights (downloaded once)
+  dropout: 0.0
+
+sampler:          # batch = P writers x (K genuine + F of their forgeries)
+  P: 16
+  K: 6
+  F: 2
+  balance_datasets: true
+
+augment:
+  p: 0.7          # share of samples that go through the phone-photo simulation
+
+loss:
+  margin: 0.3
+  forgery_negatives: true
+  cosface_weight: 0.5
+  cosface_s: 30.0
+  cosface_m: 0.35
+
+optim:
+  epochs: 40
+  steps_per_epoch: 100           # 100 x 128 images ~ one pass over the train images
+  lr: 0.001
+  weight_decay: 0.0001
+  warmup_epochs: 2
+  grad_clip: 5.0
+  amp: true
+
+eval:             # validation for model selection (same 5-draw protocol as the final numbers;
+                  # 1 draw was too noisy: E1 v1 picked epoch 2 on a lucky draw)
+  every: 2
+  n_draws: 5
+  n_random: 20
+  aggregations: [mean, min, norm]
