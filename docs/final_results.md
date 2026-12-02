@@ -42,3 +42,22 @@ Confidence score (Platt fitted on val, applied unchanged): ECE 0.013 on test, 0.
 
 - Failure analysis: look at the worst false accepts and false rejects (public dataset images only) and group them by cause.
 - Phone photos (Arabic and English) from the own data: evaluated locally on the Mac with the frozen ONNX model, after the collection is done.
+
+## Failure analysis
+
+Made with `evaluation/failure_analysis.py` (Kaggle kernel `signature-verification-failures`) from the per-trial scores of the final run; nothing was re-scored. Contact sheets of the 12 worst errors of each kind were inspected by eye. They contain dataset images, so they are **not** in the public repo (`outputs/kaggle_failures/`, regenerate with the kernel); the trial list and statistics are in `results/final/failures/`.
+
+### Causes found
+
+1. **Inconsistent references make the `norm` rule too tolerant (the most important finding).** `norm` subtracts the spread among the 3 references. When one reference is very faint or a different variant of the signature (e.g. utsig_080: two faint grey scans and one bold one; utsig_096: three different shapes), the spread is large, the score D becomes strongly negative and almost anything is accepted, **even other people's signatures** (most of the worst random false accepts on test have such references). This is a weakness of the chosen rule, not only of the model.
+2. **Very simple signatures are easy to forge.** Many skilled false accepts are UTSig signatures made of an oval or one long stroke plus a small mark (utsig_015, 078, 014, 038). A careful forgery is almost identical in shape; nothing is left to tell them apart. Test numbers agree: in the third of queries with the smallest crop aspect ratio (compact signatures) FAR skilled is 23.6% vs. 4.6% in the widest third, and in the third with the least ink it is 26.7% vs. 4.4%. (Compact and low-ink queries are mostly UTSig, so this is partly the same effect as the per-dataset result.)
+3. **Faint or light ink.** Faint genuine signatures are rejected (utsig_080 genuine 005/006: the strokes are light grey after preprocessing while the references are dark), and faint references cause cause 1. The preprocessing keeps the grey level of the ink; it does not normalise stroke darkness.
+4. **Natural variation of the writer.** A genuine signature that is written smaller, more compact or joined (bhsig_h_002: the two words written as one; utsig_097: a short version) is rejected. Three references do not cover such variants.
+5. **A preprocessing failure: scan borders.** bhsig_h_144: a vertical scan-border line on the left is kept as ink, so the crop includes it and the signature becomes small in the model input. Rare in the datasets, but phone photos (paper edges, table edges) can cause the same.
+6. **Skilled forgeries that are really good** (cross, Bengali): the worst false accepts look like the genuine ones to a non-expert eye too. Here the model meets its limit; only the stroke thickness sometimes differs.
+
+### What follows for the app (Phase 4), without touching the frozen model
+
+- **Enrollment check:** refuse 3 references that disagree too much with each other (their mean pairwise distance, the quantity `norm` subtracts) and ask for new ones. The limit must be set on **val** data. This addresses cause 1 directly.
+- **Input checks:** warn about faint ink (cause 3) and about long straight lines touching the image border (cause 5), using the existing quality signals.
+- **UI text:** say that very simple signatures can be imitated easily and that the result is a decision aid.
