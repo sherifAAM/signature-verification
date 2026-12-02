@@ -40,4 +40,4 @@ Writer-independent signature verification. The user enrolls exactly 3 genuine si
 - No internet during training except to clone the repo and pip install. Datasets are added through Kaggle's "Add Data".
 
 ## Current status
-Phase: 3 in progress. Plan approved (docs/phase3_plan.md); code written and tested locally (41 tests). Kaggle kernel sherifawny/signature-verification-phase3 runs the experiments (E1 first). Baseline val EER: skilled 26.5% / random 7.5%.
+Phase: 3 nearly done. Final model T1 frozen (results/final/FROZEN.md); final test/cross run done once (docs/final_results.md): test EER skilled 11.1% / random 3.8% (baseline 22.2 / 6.0), cross 14.1 / 3.3 (baseline 15.0 / 5.1). Left: failure analysis, own phone-photo evaluation.
