@@ -186,3 +186,31 @@ def test_model_eval_refuses_test_split(tmp_path):
 def test_training_never_sees_opposite_hand():
     src = (ROOT / "training" / "train.py").read_text()
     assert "r.kind != OPPOSITE_HAND" in src and OPPOSITE_HAND == "opposite_hand"
+
+
+def test_failure_analysis_runs_on_fake_trials(fake_root, tmp_path):
+    """Contact sheets and stats from a per-trial CSV (random scores, synthetic images)."""
+    import csv as _csv
+
+    from data.preprocess import DEFAULT_CONFIG, config_dict
+    from evaluation.protocol import build_trials
+
+    records, _ = discover([fake_root])
+    trials = build_trials(records, 3, 2, 5, 0)
+    rng = np.random.default_rng(0)
+    tfile = tmp_path / "test_trials_norm.csv"
+    with open(tfile, "w", newline="") as f:
+        w = _csv.writer(f)
+        w.writerow(["person_id", "draw", "ref1", "ref2", "ref3", "query", "label", "score"])
+        for t in trials:
+            w.writerow([t.person_id, t.draw, *t.refs, t.query, t.label, f"{rng.uniform(-0.1, 0.3):.6f}"])
+    app = tmp_path / "app_config.json"
+    app.write_text(json.dumps({"preprocessing": config_dict(DEFAULT_CONFIG), "decision": {"threshold": 0.1}}))
+    out = tmp_path / "fail"
+    res = subprocess.run([sys.executable, "-m", "evaluation.failure_analysis", "--data_root", str(fake_root),
+                          "--trials", str(tfile), "--app_config", str(app), "--output_dir", str(out), "--n", "3"],
+                         cwd=ROOT, capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr[-3000:]
+    assert (out / "test_fr.png").exists() and (out / "worst_trials.csv").exists()
+    stats = json.loads((out / "failure_stats.json").read_text())["test"]
+    assert "by_query_aspect_tercile" in stats and "concentration" in stats
