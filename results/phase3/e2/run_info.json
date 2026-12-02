@@ -1,0 +1,74 @@
+{
+  "config": {
+    "seed": 0,
+    "input": {
+      "height": 128,
+      "width": 256
+    },
+    "model": {
+      "backbone": "mobilenet_v3_small",
+      "emb_dim": 128,
+      "pretrained": true,
+      "dropout": 0.0
+    },
+    "sampler": {
+      "P": 16,
+      "K": 8,
+      "F": 0,
+      "balance_datasets": true
+    },
+    "augment": {
+      "p": 0.7
+    },
+    "loss": {
+      "margin": 0.3,
+      "forgery_negatives": false,
+      "cosface_weight": 0.0,
+      "cosface_s": 30.0,
+      "cosface_m": 0.35
+    },
+    "optim": {
+      "epochs": 40,
+      "steps_per_epoch": 100,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "warmup_epochs": 2,
+      "grad_clip": 5.0,
+      "amp": true
+    },
+    "eval": {
+      "every": 2,
+      "n_draws": 5,
+      "n_random": 20,
+      "aggregations": [
+        "mean",
+        "min",
+        "norm"
+      ]
+    }
+  },
+  "args": {
+    "config": "configs/cnn_e2.yaml",
+    "data_root": "/kaggle/input",
+    "output_dir": "/kaggle/working/e2",
+    "split_file": null,
+    "resume": true,
+    "workers": 4,
+    "device": null,
+    "epochs": null,
+    "steps_per_epoch": null,
+    "no_pretrained": false
+  },
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "versions": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "opencv": "4.10.0",
+    "numpy": "2.1.3"
+  },
+  "n_train_images": 13508,
+  "n_train_writers": 232,
+  "n_val_trials": 18685,
+  "n_parameters": 1000576
+}

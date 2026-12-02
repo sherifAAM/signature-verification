@@ -1,0 +1,57 @@
+{
+  "model_file": "model.onnx",
+  "input": {
+    "name": "image",
+    "shape": [
+      1,
+      1,
+      128,
+      256
+    ],
+    "dtype": "float32",
+    "range": "[0, 1], ink bright on black, output of the preprocessing below"
+  },
+  "output": {
+    "name": "embedding",
+    "dim": 128,
+    "normalised": true
+  },
+  "preprocessing": {
+    "out_h": 128,
+    "out_w": 256,
+    "max_side": 1024,
+    "background_kernel": 31,
+    "min_component_area": 6,
+    "margin_frac": 0.02
+  },
+  "distance": "cosine: d = 1 - dot(a, b)",
+  "decision": {
+    "aggregation": "norm",
+    "threshold": 0.04193893058999165,
+    "rule": "accept when D <= threshold (D = cosine-distance score, lower = more similar)",
+    "chosen_on": "val, lowest skilled-forgery EER; threshold = val skilled EER threshold",
+    "val_eer_skilled": 0.18366644751260136,
+    "val_eer_random": 0.011260393046107308,
+    "checkpoint_epoch": 37,
+    "n_draws": 5
+  },
+  "calibration": {
+    "model": "p_same_writer = 1 / (1 + exp(-(a * D + b)))",
+    "a": -15.387137902457711,
+    "b": 1.5346393022176579,
+    "p_at_threshold": 0.7087496580771692,
+    "ece": 0.047685195466518275
+  },
+  "model": {
+    "backbone": "mobilenet_v3_small",
+    "emb_dim": 128,
+    "n_parameters": 1000576,
+    "checkpoint_epoch": 37
+  },
+  "versions": {
+    "opencv": "4.10.0",
+    "torch": "2.11.0+cu130",
+    "onnxruntime": "1.32.0",
+    "opset": 17
+  }
+}

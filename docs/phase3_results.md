@@ -2,6 +2,35 @@
 
 Only the **validation** split has been used. Test and cross stay locked until the final run.
 
+## E1–E5 (Kaggle T4, 40 epochs each, checkpoint chosen on the 5-draw val protocol)
+
+Raw numbers: `results/phase3/e1_v2`, `e2` … `e5`. Val = 49 unseen persons (Hindi 24, CEDAR 8, UTSig 17), 5 draws of 3 references. All numbers are **val** EERs with the `norm` aggregation unless marked; one seed per run.
+
+| Run | Change vs. E1 | Best epoch | EER skilled | EER random | FAR simple* | FAR opp. hand* | Size fp32 | CPU 1 thread** |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | HOG+LBP, min | – | 26.5% | 7.5% | | | | |
+| E1 | MobileNetV3-S, triplet + forgery negatives, 128×256 | 17 | 14.8% | 2.7% | 28.2% | 25.9% | 4.0 MB | 1.5 ms |
+| E2 | no forgery negatives | 37 | 18.4% | **1.1%** | 21.2% | 5.9% | 4.0 MB | 1.5 ms |
+| E3 | ResNet-18 (rule chose `min`) | 9 | 15.0% | **30.5%** | 96.9% | 95.3% | 44.9 MB | 22.3 ms |
+| E4 | + CosFace auxiliary loss | 31 | 14.2% | 2.4% | 23.7% | 16.9% | 4.0 MB | 1.5 ms |
+| **E5** | **112×336 input** | 15 | **12.6%** | 2.0% | 28.1% | 25.5% | 4.0 MB | 1.7 ms |
+
+\* FAR at that run's own val skilled-EER threshold. ** Kaggle Xeon, ONNX Runtime, batch 1, preprocessing not included.
+
+Per dataset, skilled / random EER (norm): E1 Hindi 10.2/0.9, CEDAR 18.0/3.5, UTSig 31.5/4.7 · E4 10.7/1.1, 16.6/2.4, 27.5/3.7 · E5 6.3/1.0, 20.8/4.0, 30.4/2.4.
+
+### What the experiments show
+
+- **Every MobileNet run beats the baseline clearly** on both forgery types.
+- **Forgery negatives (E1 vs. E2)** lower skilled EER from 18.4% to 14.8%, at a price: random EER rises from 1.1% to 2.7%, and opposite-hand signatures are accepted far more often (25.9% vs. 5.9%). The model learns "same shape" more than "same writer". Skilled forgeries are the main goal of the project, so forgery negatives stay.
+- **A wider input (E5)** gives the best skilled EER (12.6%), mainly on Hindi (6.3%). It costs nothing in size and 0.2 ms.
+- **CosFace (E4)** helps a little (14.8% → 14.2%) and lowers FAR on simple and opposite-hand forgeries.
+- **ResNet-18 (E3) failed.** Skilled EER is similar, but random EER is 30%: different writers end up close together (UTSig random 26.5%, simple-forgery FAR 97%). It is also 11× larger and 15× slower. Rejected. Note: the aggregation rule picks on skilled EER only, so it chose `min` here; for choosing between runs both EERs are read.
+- **UTSig (Persian) stays hard** in every run: skilled EER 27–31%, simple forgeries accepted 20–28% of the time. This matters for the Arabic signatures in the app and will be reported.
+- **Caveats:** one seed per run, and the val set has only 49 persons (CEDAR only 8). Differences of 1–2 points (E1 vs. E4) may be noise. The best epoch is chosen on the same val set that reports the EER, so the val numbers are slightly optimistic; the test set will show the real value.
+- **Training curves:** after about epoch 15 the val EER is flat (E1, E4, E5 around 14–15% skilled) while the training loss keeps falling. More epochs do not help; they do not hurt much either.
+- **int8 is dropped for good:** skilled EER gets 7–11 points worse in every MobileNet run and it is about 2× slower on CPU. Parity of fp32 ONNX vs. PyTorch: below 1 × 10⁻⁶ in all runs. Calibration ECE 0.015–0.021 (MobileNet runs).
+
 ## E1, version 1 (Kaggle T4, 40 epochs, 1-draw val selection)
 
 Raw numbers: [results/phase3/e1_v1/](../results/phase3/e1_v1/). Model: MobileNetV3-Small, 1.0M parameters, 128-d embedding. Training: 13,508 train images of 232 writers, about 82 s per epoch (55 min in total).

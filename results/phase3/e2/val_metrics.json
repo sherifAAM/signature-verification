@@ -1,0 +1,392 @@
+{
+  "split": "val",
+  "checkpoint": "/kaggle/working/e2/best.pt",
+  "checkpoint_epoch": 37,
+  "skipped_empty_images": [],
+  "by_aggregation": {
+    "mean": {
+      "n_trials": {
+        "genuine": 5400,
+        "skilled": 5070,
+        "random": 4900,
+        "simple": 3060,
+        "opposite_hand": 255
+      },
+      "n_persons": 49,
+      "eer_skilled": 0.2621761998685076,
+      "eer_threshold_skilled": 0.19939328843903073,
+      "eer_random": 0.016895313681027986,
+      "eer_threshold_random": 0.4233867412200581,
+      "eer_simple": 0.19418845315904137,
+      "eer_threshold_simple": 0.22501909166394726,
+      "eer_opposite_hand": 0.1529520697167756,
+      "eer_threshold_opposite_hand": 0.24375855261530524,
+      "sensitivity": [
+        {
+          "frr_target": 0.01,
+          "threshold": 0.4700966469860242,
+          "frr": 0.01,
+          "far_skilled": 0.8700197238658777,
+          "far_random": 0.02489795918367347,
+          "far_simple": 0.8098039215686275,
+          "far_opposite_hand": 0.7058823529411765
+        },
+        {
+          "frr_target": 0.02,
+          "threshold": 0.40637002867402555,
+          "frr": 0.02,
+          "far_skilled": 0.8051282051282052,
+          "far_random": 0.013673469387755101,
+          "far_simple": 0.6980392156862745,
+          "far_opposite_hand": 0.5215686274509804
+        },
+        {
+          "frr_target": 0.05,
+          "threshold": 0.3375377686759088,
+          "frr": 0.05,
+          "far_skilled": 0.6757396449704142,
+          "far_random": 0.006122448979591836,
+          "far_simple": 0.5196078431372549,
+          "far_opposite_hand": 0.34901960784313724
+        },
+        {
+          "frr_target": 0.1,
+          "threshold": 0.2805360141376118,
+          "frr": 0.1,
+          "far_skilled": 0.5331360946745562,
+          "far_random": 0.002857142857142857,
+          "far_simple": 0.35294117647058826,
+          "far_opposite_hand": 0.20784313725490197
+        },
+        {
+          "frr_target": 0.2,
+          "threshold": 0.22279563344473433,
+          "frr": 0.2,
+          "far_skilled": 0.3502958579881657,
+          "far_random": 0.0,
+          "far_simple": 0.1895424836601307,
+          "far_opposite_hand": 0.10980392156862745
+        },
+        {
+          "frr_target": 0.3,
+          "threshold": 0.18645933094475717,
+          "frr": 0.3,
+          "far_skilled": 0.20986193293885602,
+          "far_random": 0.0,
+          "far_simple": 0.0915032679738562,
+          "far_opposite_hand": 0.08235294117647059
+        }
+      ],
+      "by_dataset": {
+        "bhsig_h": {
+          "n_persons": 24,
+          "eer_skilled": 0.19410714285714284,
+          "eer_random": 0.005892857142857132
+        },
+        "cedar": {
+          "n_persons": 8,
+          "eer_skilled": 0.24888392857142858,
+          "eer_random": 0.05854166666666667
+        },
+        "utsig": {
+          "n_persons": 17,
+          "eer_skilled": 0.28823529411764703,
+          "eer_random": 0.008284313725490182,
+          "eer_simple": 0.23431372549019605
+        }
+      }
+    },
+    "min": {
+      "n_trials": {
+        "genuine": 5400,
+        "skilled": 5070,
+        "random": 4900,
+        "simple": 3060,
+        "opposite_hand": 255
+      },
+      "n_persons": 49,
+      "eer_skilled": 0.23113740959894807,
+      "eer_threshold_skilled": 0.14502531418288855,
+      "eer_random": 0.014856386999244152,
+      "eer_threshold_random": 0.3465188181895511,
+      "eer_simple": 0.1898420479302832,
+      "eer_threshold_simple": 0.1590479312820109,
+      "eer_opposite_hand": 0.15452614379084967,
+      "eer_threshold_opposite_hand": 0.17208639545178195,
+      "sensitivity": [
+        {
+          "frr_target": 0.01,
+          "threshold": 0.375457373290525,
+          "frr": 0.01,
+          "far_skilled": 0.8453648915187377,
+          "far_random": 0.019591836734693877,
+          "far_simple": 0.7787581699346405,
+          "far_opposite_hand": 0.6470588235294118
+        },
+        {
+          "frr_target": 0.02,
+          "threshold": 0.3143781497973427,
+          "frr": 0.02,
+          "far_skilled": 0.7625246548323471,
+          "far_random": 0.01020408163265306,
+          "far_simple": 0.6467320261437909,
+          "far_opposite_hand": 0.5019607843137255
+        },
+        {
+          "frr_target": 0.05,
+          "threshold": 0.2487405871251543,
+          "frr": 0.05,
+          "far_skilled": 0.6175542406311637,
+          "far_random": 0.004081632653061225,
+          "far_simple": 0.47941176470588237,
+          "far_opposite_hand": 0.3254901960784314
+        },
+        {
+          "frr_target": 0.1,
+          "threshold": 0.19985400724763583,
+          "frr": 0.1,
+          "far_skilled": 0.46055226824457596,
+          "far_random": 0.0006122448979591836,
+          "far_simple": 0.338562091503268,
+          "far_opposite_hand": 0.20392156862745098
+        },
+        {
+          "frr_target": 0.2,
+          "threshold": 0.15406048924183235,
+          "frr": 0.2,
+          "far_skilled": 0.2739644970414201,
+          "far_random": 0.0,
+          "far_simple": 0.1738562091503268,
+          "far_opposite_hand": 0.13333333333333333
+        },
+        {
+          "frr_target": 0.3,
+          "threshold": 0.12827776869032906,
+          "frr": 0.3,
+          "far_skilled": 0.1641025641025641,
+          "far_random": 0.0,
+          "far_simple": 0.09444444444444444,
+          "far_opposite_hand": 0.07450980392156863
+        }
+      ],
+      "by_dataset": {
+        "bhsig_h": {
+          "n_persons": 24,
+          "eer_skilled": 0.18103174603174604,
+          "eer_random": 0.005892857142857132
+        },
+        "cedar": {
+          "n_persons": 8,
+          "eer_skilled": 0.23720238095238097,
+          "eer_random": 0.050000000000000024
+        },
+        "utsig": {
+          "n_persons": 17,
+          "eer_skilled": 0.2686274509803922,
+          "eer_random": 0.009901960784313709,
+          "eer_simple": 0.2196078431372549
+        }
+      }
+    },
+    "max": {
+      "n_trials": {
+        "genuine": 5400,
+        "skilled": 5070,
+        "random": 4900,
+        "simple": 3060,
+        "opposite_hand": 255
+      },
+      "n_persons": 49,
+      "eer_skilled": 0.29703922857769005,
+      "eer_threshold_skilled": 0.2536111185200234,
+      "eer_random": 0.02281746031746032,
+      "eer_threshold_random": 0.5181921816433934,
+      "eer_simple": 0.21796840958605662,
+      "eer_threshold_simple": 0.2907521480246327,
+      "eer_opposite_hand": 0.18428649237472766,
+      "eer_threshold_opposite_hand": 0.31151179489814007,
+      "sensitivity": [
+        {
+          "frr_target": 0.01,
+          "threshold": 0.6158132644082261,
+          "frr": 0.01,
+          "far_skilled": 0.9013806706114399,
+          "far_random": 0.048775510204081635,
+          "far_simple": 0.8771241830065359,
+          "far_opposite_hand": 0.8
+        },
+        {
+          "frr_target": 0.02,
+          "threshold": 0.533916706529985,
+          "frr": 0.02,
+          "far_skilled": 0.8532544378698225,
+          "far_random": 0.02489795918367347,
+          "far_simple": 0.7758169934640523,
+          "far_opposite_hand": 0.6431372549019608
+        },
+        {
+          "frr_target": 0.05,
+          "threshold": 0.44790544217456507,
+          "frr": 0.04981481481481481,
+          "far_skilled": 0.7530571992110454,
+          "far_random": 0.01183673469387755,
+          "far_simple": 0.6019607843137255,
+          "far_opposite_hand": 0.42745098039215684
+        },
+        {
+          "frr_target": 0.1,
+          "threshold": 0.3822438759226652,
+          "frr": 0.1,
+          "far_skilled": 0.6270216962524655,
+          "far_random": 0.005306122448979592,
+          "far_simple": 0.426797385620915,
+          "far_opposite_hand": 0.27058823529411763
+        },
+        {
+          "frr_target": 0.2,
+          "threshold": 0.3008109341081483,
+          "frr": 0.2,
+          "far_skilled": 0.4254437869822485,
+          "far_random": 0.0014285714285714286,
+          "far_simple": 0.234640522875817,
+          "far_opposite_hand": 0.16862745098039217
+        },
+        {
+          "frr_target": 0.3,
+          "threshold": 0.25218621607310016,
+          "frr": 0.3,
+          "far_skilled": 0.2930966469428008,
+          "far_random": 0.00020408163265306123,
+          "far_simple": 0.12549019607843137,
+          "far_opposite_hand": 0.09803921568627451
+        }
+      ],
+      "by_dataset": {
+        "bhsig_h": {
+          "n_persons": 24,
+          "eer_skilled": 0.22662698412698412,
+          "eer_random": 0.008333333333333318
+        },
+        "cedar": {
+          "n_persons": 8,
+          "eer_skilled": 0.27001488095238096,
+          "eer_random": 0.07988095238095241
+        },
+        "utsig": {
+          "n_persons": 17,
+          "eer_skilled": 0.3213235294117647,
+          "eer_random": 0.01524509803921566,
+          "eer_simple": 0.2672385620915033
+        }
+      }
+    },
+    "norm": {
+      "n_trials": {
+        "genuine": 5400,
+        "skilled": 5070,
+        "random": 4900,
+        "simple": 3060,
+        "opposite_hand": 255
+      },
+      "n_persons": 49,
+      "eer_skilled": 0.18366644751260136,
+      "eer_threshold_skilled": 0.04193893058999165,
+      "eer_random": 0.011260393046107308,
+      "eer_threshold_random": 0.21161115994053392,
+      "eer_simple": 0.20034858387799567,
+      "eer_threshold_simple": 0.03747914475314887,
+      "eer_opposite_hand": 0.11669389978213505,
+      "eer_threshold_opposite_hand": 0.067182518722919,
+      "sensitivity": [
+        {
+          "frr_target": 0.01,
+          "threshold": 0.22003861332414684,
+          "frr": 0.01,
+          "far_skilled": 0.7646942800788955,
+          "far_random": 0.012244897959183673,
+          "far_simple": 0.6803921568627451,
+          "far_opposite_hand": 0.5764705882352941
+        },
+        {
+          "frr_target": 0.02,
+          "threshold": 0.16983540710540915,
+          "frr": 0.02,
+          "far_skilled": 0.6522682445759369,
+          "far_random": 0.006326530612244898,
+          "far_simple": 0.5797385620915033,
+          "far_opposite_hand": 0.4470588235294118
+        },
+        {
+          "frr_target": 0.05,
+          "threshold": 0.11563602897252856,
+          "frr": 0.05,
+          "far_skilled": 0.47534516765285995,
+          "far_random": 0.002653061224489796,
+          "far_simple": 0.4411764705882353,
+          "far_opposite_hand": 0.26666666666666666
+        },
+        {
+          "frr_target": 0.1,
+          "threshold": 0.07468749836160778,
+          "frr": 0.1,
+          "far_skilled": 0.3067061143984221,
+          "far_random": 0.0016326530612244899,
+          "far_simple": 0.3137254901960784,
+          "far_opposite_hand": 0.13725490196078433
+        },
+        {
+          "frr_target": 0.2,
+          "threshold": 0.03757033010911132,
+          "frr": 0.2,
+          "far_skilled": 0.16982248520710058,
+          "far_random": 0.0008163265306122449,
+          "far_simple": 0.20032679738562092,
+          "far_opposite_hand": 0.054901960784313725
+        },
+        {
+          "frr_target": 0.3,
+          "threshold": 0.019175195404162803,
+          "frr": 0.3,
+          "far_skilled": 0.11676528599605522,
+          "far_random": 0.0008163265306122449,
+          "far_simple": 0.15620915032679739,
+          "far_opposite_hand": 0.03529411764705882
+        }
+      ],
+      "by_dataset": {
+        "bhsig_h": {
+          "n_persons": 24,
+          "eer_skilled": 0.15636904761904763,
+          "eer_random": 0.0024404761904761865
+        },
+        "cedar": {
+          "n_persons": 8,
+          "eer_skilled": 0.19166666666666665,
+          "eer_random": 0.02866071428571429
+        },
+        "utsig": {
+          "n_persons": 17,
+          "eer_skilled": 0.2588235294117647,
+          "eer_random": 0.010686274509803903,
+          "eer_simple": 0.2190359477124183
+        }
+      },
+      "threshold": 0.04193893058999165,
+      "far_skilled": 0.18362919132149902,
+      "frr": 0.1837037037037037,
+      "far_random": 0.0008163265306122449,
+      "far_simple": 0.21209150326797385,
+      "far_opposite_hand": 0.058823529411764705
+    }
+  },
+  "decision": {
+    "aggregation": "norm",
+    "threshold": 0.04193893058999165,
+    "rule": "accept when D <= threshold (D = cosine-distance score, lower = more similar)",
+    "chosen_on": "val, lowest skilled-forgery EER; threshold = val skilled EER threshold",
+    "val_eer_skilled": 0.18366644751260136,
+    "val_eer_random": 0.011260393046107308,
+    "checkpoint_epoch": 37,
+    "n_draws": 5
+  }
+}

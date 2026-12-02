@@ -1,0 +1,57 @@
+{
+  "model_file": "model.onnx",
+  "input": {
+    "name": "image",
+    "shape": [
+      1,
+      1,
+      128,
+      256
+    ],
+    "dtype": "float32",
+    "range": "[0, 1], ink bright on black, output of the preprocessing below"
+  },
+  "output": {
+    "name": "embedding",
+    "dim": 128,
+    "normalised": true
+  },
+  "preprocessing": {
+    "out_h": 128,
+    "out_w": 256,
+    "max_side": 1024,
+    "background_kernel": 31,
+    "min_component_area": 6,
+    "margin_frac": 0.02
+  },
+  "distance": "cosine: d = 1 - dot(a, b)",
+  "decision": {
+    "aggregation": "min",
+    "threshold": 0.08587558048073707,
+    "rule": "accept when D <= threshold (D = cosine-distance score, lower = more similar)",
+    "chosen_on": "val, lowest skilled-forgery EER; threshold = val skilled EER threshold",
+    "val_eer_skilled": 0.15014190225728688,
+    "val_eer_random": 0.3047637944066515,
+    "checkpoint_epoch": 9,
+    "n_draws": 5
+  },
+  "calibration": {
+    "model": "p_same_writer = 1 / (1 + exp(-(a * D + b)))",
+    "a": -10.94714633269366,
+    "b": 1.468120346447977,
+    "p_at_threshold": 0.6290230104045594,
+    "ece": 0.08505994419653715
+  },
+  "model": {
+    "backbone": "resnet18",
+    "emb_dim": 128,
+    "n_parameters": 11235904,
+    "checkpoint_epoch": 9
+  },
+  "versions": {
+    "opencv": "4.10.0",
+    "torch": "2.11.0+cu130",
+    "onnxruntime": "1.32.0",
+    "opset": 17
+  }
+}
